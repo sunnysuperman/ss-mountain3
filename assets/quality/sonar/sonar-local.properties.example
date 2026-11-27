@@ -1,0 +1,5 @@
+# Copy to sonar-local.properties (ignored by Git); chmod 600 the local file.
+# Use one key=value per line. Environment variables and Maven -D options can override it.
+sonar.host.url=http://sonarqube.example.com:9000
+# Set SONAR_TOKEN in the environment, or uncomment and fill in this local-only value.
+# sonar.token=replace-with-your-token

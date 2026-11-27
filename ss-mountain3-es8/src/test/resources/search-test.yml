@@ -1,0 +1,8 @@
+ss-mountain:
+  search:
+    es:
+      uris:
+        - ${search-test.uri}
+      username: reader
+      password: test-password
+    use-app-name-as-namespace: true

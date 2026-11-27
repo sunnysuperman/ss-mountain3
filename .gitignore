@@ -1,0 +1,37 @@
+# build
+target/
+
+# log
+logs/
+
+# trash
+.DS_Store
+
+# tmp
+__*
+
+# maven
+.mvn
+
+# eclipse
+.classpath
+.project
+.settings/
+
+# idea
+.idea/
+.gradle
+*.iml
+
+# vscode
+.vscode/
+
+# virtual machine crash logs
+hs_err_pid*
+
+# AI
+AGENTS.md
+ai/
+
+# local config & credentials
+/assets/quality/sonar/sonar-local.properties
