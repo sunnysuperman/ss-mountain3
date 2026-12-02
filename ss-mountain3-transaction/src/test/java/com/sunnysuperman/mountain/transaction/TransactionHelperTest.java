@@ -3,6 +3,7 @@ package com.sunnysuperman.mountain.transaction;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -138,6 +139,9 @@ class TransactionHelperTest {
     }
 
     private static class RecordingTransactionManager extends AbstractPlatformTransactionManager {
+        @Serial
+        private static final long serialVersionUID = 1L;
+
         private final List<String> events;
         private final ThreadLocal<RecordingTransaction> current = new ThreadLocal<>();
 

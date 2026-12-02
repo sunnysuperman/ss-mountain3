@@ -10,7 +10,8 @@ if [[ $# -gt 1 || ( $# -eq 1 && $1 != --dry-run && $1 != --apply ) ]]; then
 fi
 
 if [[ ${1:---apply} == --dry-run ]]; then
-    mvn -B -P '!maven-rewrite,!maven-spotless' rewrite:dryRun
+    mvn -B -Dss.quality.rewrite.enabled=false -Dss.quality.spotless.enabled=false \
+        dependency:unpack@unpack-checkstyle-for-rewrite process-test-classes rewrite:dryRunNoFork
 else
     mvn -B process-sources
     mvn -B checkstyle:check

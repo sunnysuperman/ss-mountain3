@@ -54,6 +54,9 @@ public final class Jsons {
 
     private static final byte[] NULL_BYTE_ARRAY = null;
 
+    private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
+    };
+
     static {
         READ_MAPPER = getReadMapper();
         WRITE_MAPPER = getWriteMapper();
@@ -203,6 +206,14 @@ public final class Jsons {
     public static ObjectReader getReader(Class<?> parametrized, JavaType... parameterClasses) {
         return READ_MAPPER
                 .readerFor(READ_MAPPER.getTypeFactory().constructParametricType(parametrized, parameterClasses));
+    }
+
+    public static Map<String, Object> object2Map(Object object) {
+        return READ_MAPPER.convertValue(object, MAP_TYPE);
+    }
+
+    public static <T> T map2Object(Map<String, Object> map, Class<T> type) {
+        return READ_MAPPER.convertValue(map, type);
     }
 
     public static ObjectMapper getWriteMapper() {

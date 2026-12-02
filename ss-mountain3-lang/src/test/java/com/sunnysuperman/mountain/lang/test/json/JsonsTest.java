@@ -1,7 +1,9 @@
 package com.sunnysuperman.mountain.lang.test.json;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -36,6 +38,8 @@ import lombok.Getter;
 import lombok.Setter;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectReader;
+import tools.jackson.databind.exc.InvalidFormatException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 class JsonsTest {
     private static final Logger LOG = LoggerFactory.getLogger(JsonsTest.class);
@@ -84,6 +88,70 @@ class JsonsTest {
         assertEquals(Date.from(instant), Jsons.read(json, Date.class));
         assertEquals(LocalDateTime.of(2026, 11, 27, 8, 0, 0, 123_456_789),
                 Jsons.read("\"2026-11-27T08:00:00.123456789\"", LocalDateTime.class));
+    }
+
+    @Test
+    void object2MapConvertsNestedBeansAndArrays() {
+        User user = new User(1, "用户1");
+        user.setFriends(List.of(new User(2, "用户2")));
+        user.setValues(new int[] { 3, 5 });
+
+        Map<String, Object> fields = Jsons.object2Map(user);
+
+        assertEquals(1, fields.get("id"));
+        assertEquals("用户1", fields.get("name"));
+        assertEquals(List.of(3, 5), fields.get("values"));
+        List<?> friends = assertInstanceOf(List.class, fields.get("friends"));
+        assertEquals(1, friends.size());
+        Map<?, ?> friend = assertInstanceOf(Map.class, friends.getFirst());
+        assertEquals(2, friend.get("id"));
+        assertEquals("用户2", friend.get("name"));
+    }
+
+    @Test
+    void map2ObjectConvertsNestedBeansAndIgnoresUnknownProperties() {
+        Map<String, Object> fields = Map.of("id", 1, "name", "用户1", "friends", List.of(Map.of("id", 2, "name", "用户2")),
+                "unknown", true);
+
+        User user = Jsons.map2Object(fields, User.class);
+
+        assertEquals(1, user.getId());
+        assertEquals("用户1", user.getName());
+        assertNull(user.getComment());
+        assertEquals(1, user.getFriends().size());
+        User friend = user.getFriends().getFirst();
+        assertEquals(2, friend.getId());
+        assertEquals("用户2", friend.getName());
+    }
+
+    @Test
+    void map2ObjectReadsEpochMillis() {
+        long epochMillis = 1_795_737_600_123L;
+        Instant instant = Instant.ofEpochMilli(epochMillis);
+        Map<String, Object> fields = Map.of("date", epochMillis, "instant", epochMillis, "localDateTime", epochMillis,
+                "localTime", "12:34:56.789123456");
+        TemporalValues expected = new TemporalValues(Date.from(instant), instant,
+                LocalDateTime.ofInstant(instant, Dates.DEFAULT_ZONE), LocalTime.parse("12:34:56.789123456"));
+
+        assertEquals(expected, Jsons.map2Object(fields, TemporalValues.class));
+    }
+
+    @Test
+    void objectMapConversionsReturnNullForNullInput() {
+        assertNull(Jsons.object2Map(null));
+        assertNull(Jsons.map2Object(null, User.class));
+    }
+
+    @Test
+    void object2MapRejectsScalarInput() {
+        assertThrows(MismatchedInputException.class, () -> Jsons.object2Map("scalar"));
+    }
+
+    @Test
+    void map2ObjectRejectsIncompatiblePropertyTypes() {
+        Map<String, Object> fields = Map.of("id", "invalid");
+
+        assertThrows(InvalidFormatException.class, () -> Jsons.map2Object(fields, User.class));
     }
 
     @Test
@@ -196,7 +264,7 @@ class JsonsTest {
             }
             long t2 = System.nanoTime();
             timeConsuming1 = TimeUnit.NANOSECONDS.toMillis(t2 - t1);
-            LOG.info("[ss-mountain-lang] Elapsed time: {} ms", timeConsuming1);
+            LOG.info("Elapsed time: {} ms", timeConsuming1);
         }
         long timeConsuming2;
         {

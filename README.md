@@ -2,13 +2,13 @@
 
 Mountain 是基于 Spring Boot 的模块化 Java 后端开发框架，提供基础工具、参数校验、Web、数据库访问、缓存、消息、任务和事件等能力，业务项目可按需引入子模块。
 
-V3 当前版本为 `3.0.2`，使用 Java 25、Spring Boot 4.1.2。V1、V2 使用原项目 `ss-mountain`，V2 最新版本系列为 **v2.7.x**；本文以旧项目当前源码 **2.7.3** 为迁移对照。
+V3 当前版本为 `3.0.6`，使用 Java 25、Spring Boot 4.1.2。V1、V2 使用原项目 `ss-mountain`，V2 最新版本系列为 **v2.7.x**；本文以旧项目当前源码 **2.7.3** 为迁移对照。
 
 ## 一、框架介绍和功能清单
 
 ### 模块一览
 
-以下模块的 Maven 坐标均为 `com.sunnysuperman:ss-mountain3-<模块名>:3.0.2`。Java 包名以 `com.sunnysuperman.mountain` 开头，配置以 `ss-mountain.*` 开头。
+以下模块的 Maven 坐标均为 `com.sunnysuperman:ss-mountain3-<模块名>:3.0.6`。Java 包名以 `com.sunnysuperman.mountain` 开头，配置以 `ss-mountain.*` 开头。
 
 | 模块 | 功能与主要入口 |
 | --- | --- |
@@ -51,8 +51,6 @@ V3 当前版本为 `3.0.2`，使用 Java 25、Spring Boot 4.1.2。V1、V2 使用
 
 ## 二、编译
 
-使用 **JDK 25**。源码构建会从 Maven Central 解析 `ss-validation-api:2.0.2` 和 `ss-codestyle:1.2`。共享的 Eclipse 格式化、Checkstyle、PMD 规则随 `ss-codestyle` 提供。`verify` 需要可访问的 SonarQube 服务及分析令牌。
-
 在项目根目录可执行以下命令。
 
 ```sh
@@ -61,5 +59,3 @@ V3 当前版本为 `3.0.2`，使用 Java 25、Spring Boot 4.1.2。V1、V2 使用
 ./run.sh install         # 全量验证并安装到本地 Maven 仓库，跳过用例执行
 ./run.sh verify-install  # 全量验证并安装到本地 Maven 仓库，执行用例
 ```
-
-四种模式均编译测试源码。`verify`、`install` 和 `verify-install` 都会执行 `verify` 阶段的质量检查。插件职责、顺序和环境配置见 [构建插件](docs/plugins.md)。

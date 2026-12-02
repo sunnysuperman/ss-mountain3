@@ -11,7 +11,7 @@
     <groupId>com.sunnysuperman</groupId>
     <artifactId>ss-mountain3</artifactId>
     <packaging>pom</packaging>
-    <version>3.0.2</version>
+    <version>3.0.6</version>
     <name>${project.artifactId}</name>
     <description>A modular Java backend framework based on Spring Boot.</description>
     <url>https://github.com/sunnysuperman/ss-mountain3</url>
@@ -41,9 +41,11 @@
 
     <properties>
         <!-- 项目与 Java 工具链（项目版本变更时同步 ss-mountain3.version） -->
-        <ss-mountain3.version>3.0.2</ss-mountain3.version>
+        <ss-mountain3.version>3.0.6</ss-mountain3.version>
         <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- 编译需要 Lombok 等注解处理器，包括停用共享质量配置时。 -->
+        <maven.compiler.proc>full</maven.compiler.proc>
 
         <!-- 生产依赖：编译与运行共用的库和 BOM，具体 Maven scope 由子模块声明 -->
         <okhttp.version>5.5.1</okhttp.version>
@@ -90,29 +92,13 @@
         <asm.version>9.11.1</asm.version>
 
         <!-- 编译、测试执行与打包插件（不进入应用运行 classpath） -->
-        <maven-toolchains-plugin.version>3.3.0</maven-toolchains-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
         <maven-install-plugin.version>3.2.0</maven-install-plugin.version>
         <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
 
-        <!-- 质量检查与格式化工具 -->
-        <properties-maven-plugin.version>1.3.1</properties-maven-plugin.version>
-        <sonar-maven-plugin.version>5.8.0.7211</sonar-maven-plugin.version>
-        <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
-        <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
-        <spotless-maven-plugin.version>3.10.4</spotless-maven-plugin.version>
-        <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
-        <rewrite-maven-plugin.version>6.46.1</rewrite-maven-plugin.version>
-        <rewrite-static-analysis.version>2.40.0</rewrite-static-analysis.version>
-        <checkstyle.version>14.3.0</checkstyle.version>
-        <ss-codestyle.version>1.2</ss-codestyle.version>
-        <ss-validation-api.version>2.0.2</ss-validation-api.version>
-
-        <sonar.java.source>${java.version}</sonar.java.source>
-        <sonar.sourceEncoding>${project.build.sourceEncoding}</sonar.sourceEncoding>
-        <sonar.qualitygate.wait>true</sonar.qualitygate.wait>
-        <sonar.scanner.skipJreProvisioning>true</sonar.scanner.skipJreProvisioning>
+        <ss-quality-maven-plugin.version>1.0.0</ss-quality-maven-plugin.version>
+        <ss-validation-api.version>2.0.6</ss-validation-api.version>
     </properties>
 
     <dependencyManagement>
@@ -370,259 +356,27 @@
     <build>
         <plugins>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>properties-maven-plugin</artifactId>
-                <version>${properties-maven-plugin.version}</version>
+                <groupId>com.sunnysuperman</groupId>
+                <artifactId>ss-quality-maven-plugin</artifactId>
+                <version>${ss-quality-maven-plugin.version}</version>
+                <extensions>true</extensions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-checkstyle-plugin</artifactId>
-                <version>${maven-checkstyle-plugin.version}</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.puppycrawl.tools</groupId>
-                        <artifactId>checkstyle</artifactId>
-                        <version>${checkstyle.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>com.sunnysuperman</groupId>
-                        <artifactId>ss-codestyle</artifactId>
-                        <version>${ss-codestyle.version}</version>
-                    </dependency>
-                </dependencies>
-                <configuration>
-                    <configLocation>ss-codestyle/checkstyle.xml</configLocation>
-                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
-                    <excludeGeneratedSources>true</excludeGeneratedSources>
-                    <consoleOutput>true</consoleOutput>
-                    <failOnViolation>true</failOnViolation>
-                    <failsOnError>true</failsOnError>
-                    <linkXRef>false</linkXRef>
-                </configuration>
+                <artifactId>maven-enforcer-plugin</artifactId>
                 <executions>
                     <execution>
-                        <id>java-style-check</id>
-                        <phase>verify</phase>
+                        <id>require-java-version</id>
                         <goals>
-                            <goal>check</goal>
+                            <goal>enforce</goal>
                         </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.openrewrite.maven</groupId>
-                <artifactId>rewrite-maven-plugin</artifactId>
-                <version>${rewrite-maven-plugin.version}</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.openrewrite.recipe</groupId>
-                        <artifactId>rewrite-static-analysis</artifactId>
-                        <version>${rewrite-static-analysis.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>com.sunnysuperman</groupId>
-                        <artifactId>ss-codestyle</artifactId>
-                        <version>${ss-codestyle.version}</version>
-                    </dependency>
-                </dependencies>
-                <configuration>
-                    <checkstyleConfigFile>${project.build.directory}/ss-codestyle/checkstyle.xml</checkstyleConfigFile>
-                    <runPerSubmodule>true</runPerSubmodule>
-                    <activeRecipes>
-                        <recipe>com.sunnysuperman.codestyle.FixViolations</recipe>
-                    </activeRecipes>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-toolchains-plugin</artifactId>
-                <version>${maven-toolchains-plugin.version}</version>
-                <executions>
-                    <execution>
-                        <id>jdk25-toolchain</id>
-                        <goals>
-                            <goal>toolchain</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <toolchains>
-                        <jdk>
-                            <version>[25,26)</version>
-                        </jdk>
-                    </toolchains>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-pmd-plugin</artifactId>
-                <version>${maven-pmd-plugin.version}</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.sunnysuperman</groupId>
-                        <artifactId>ss-codestyle</artifactId>
-                        <version>${ss-codestyle.version}</version>
-                    </dependency>
-                </dependencies>
-                <configuration>
-                    <rulesets>
-                        <ruleset>ss-codestyle/pmd/ruleset.xml</ruleset>
-                    </rulesets>
-                    <failOnViolation>true</failOnViolation>
-                    <printFailingErrors>true</printFailingErrors>
-                </configuration>
-                <executions>
-                    <execution>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>com.github.spotbugs</groupId>
-                <artifactId>spotbugs-maven-plugin</artifactId>
-                <version>${spotbugs-maven-plugin.version}</version>
-                <configuration>
-                    <effort>Max</effort>
-                    <threshold>High</threshold>
-                    <failOnError>true</failOnError>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <release>${java.version}</release>
-                    <encoding>${project.build.sourceEncoding}</encoding>
-                    <showDeprecation>true</showDeprecation>
-                    <proc>full</proc>
-                    <compilerArgs>
-                        <arg>-Xlint:deprecation,removal</arg>
-                        <arg>-Werror</arg>
-                    </compilerArgs>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>com.diffplug.spotless</groupId>
-                <artifactId>spotless-maven-plugin</artifactId>
-                <version>${spotless-maven-plugin.version}</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.sunnysuperman</groupId>
-                        <artifactId>ss-codestyle</artifactId>
-                        <version>${ss-codestyle.version}</version>
-                    </dependency>
-                </dependencies>
-                <configuration>
-                    <formats>
-                        <format>
-                            <includes>
-                                <include>**/*.xml</include>
-                            </includes>
-                            <excludes>
-                                <exclude>assets/**/*.xml</exclude>
-                                <exclude>**/target/**/*.xml</exclude>
-                            </excludes>
-                            <eclipseWtp>
-                                <type>XML</type>
-                                <files>
-                                    <file>ss-codestyle/format/eclipse-xml.prefs</file>
-                                </files>
-                            </eclipseWtp>
-                            <indent>
-                                <spaces>true</spaces>
-                                <spacesPerTab>4</spacesPerTab>
-                            </indent>
-                            <trimTrailingWhitespace />
-                            <endWithNewline />
-                        </format>
-                        <format>
-                            <includes>
-                                <include>**/*.json</include>
-                            </includes>
-                            <excludes>
-                                <exclude>assets/**/*.json</exclude>
-                                <exclude>**/target/**/*.json</exclude>
-                            </excludes>
-                            <eclipseWtp>
-                                <type>JSON</type>
-                                <files>
-                                    <file>ss-codestyle/format/eclipse-json.prefs</file>
-                                </files>
-                            </eclipseWtp>
-                            <indent>
-                                <spaces>true</spaces>
-                                <spacesPerTab>2</spacesPerTab>
-                            </indent>
-                            <trimTrailingWhitespace />
-                            <endWithNewline />
-                        </format>
-                        <format>
-                            <includes>
-                                <include>**/*.properties</include>
-                            </includes>
-                            <excludes>
-                                <exclude>**/target/**/*.properties</exclude>
-                            </excludes>
-                            <indent>
-                                <spaces>true</spaces>
-                                <spacesPerTab>2</spacesPerTab>
-                            </indent>
-                            <endWithNewline />
-                        </format>
-                    </formats>
-                    <yaml>
-                        <includes>
-                            <include>**/*.yml</include>
-                            <include>**/*.yaml</include>
-                        </includes>
-                        <excludes>
-                            <exclude>**/target/**/*.yml</exclude>
-                            <exclude>**/target/**/*.yaml</exclude>
-                        </excludes>
-                        <prettier>
-                            <devDependencies>
-                                <prettier>3.9.10</prettier>
-                            </devDependencies>
-                            <config>
-                                <tabWidth>2</tabWidth>
-                                <useTabs>false</useTabs>
-                            </config>
-                        </prettier>
-                    </yaml>
-                    <java>
-                        <includes>
-                            <include>**/*.java</include>
-                        </includes>
-                        <excludes>
-                            <exclude>**/target/**/*.java</exclude>
-                        </excludes>
-                        <importOrder>
-                            <order>java,javax,org,com,</order>
-                        </importOrder>
-                        <removeUnusedImports />
-                        <eclipse>
-                            <file>ss-codestyle/format/eclipse-java-style-buildin.xml</file>
-                        </eclipse>
-                        <trimTrailingWhitespace />
-                        <endWithNewline />
-                    </java>
-                </configuration>
-            </plugin>
-            <!-- 生命周期执行由扫描器延迟到 reactor 最后一个模块；保持在其他检查之后。 -->
-            <plugin>
-                <groupId>org.sonarsource.scanner.maven</groupId>
-                <artifactId>sonar-maven-plugin</artifactId>
-                <version>${sonar-maven-plugin.version}</version>
-                <executions>
-                    <execution>
-                        <id>sonar-verify</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>sonar</goal>
-                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[${java.version},)</version>
+                                </requireJavaVersion>
+                            </rules>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -630,194 +384,6 @@
     </build>
 
     <profiles>
-        <profile>
-            <id>maven-rewrite</id>
-            <activation>
-                <property>
-                    <name>!m2e.version</name>
-                </property>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.openrewrite.maven</groupId>
-                        <artifactId>rewrite-maven-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>apply-checkstyle-fixes</id>
-                                <phase>generate-sources</phase>
-                                <goals>
-                                    <goal>runNoFork</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>maven-codestyle-resources</id>
-            <activation>
-                <property>
-                    <name>!m2e.version</name>
-                </property>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-dependency-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>unpack-checkstyle-for-rewrite</id>
-                                <phase>initialize</phase>
-                                <goals>
-                                    <goal>unpack</goal>
-                                </goals>
-                                <configuration>
-                                    <artifactItems>
-                                        <artifactItem>
-                                            <groupId>com.sunnysuperman</groupId>
-                                            <artifactId>ss-codestyle</artifactId>
-                                            <version>${ss-codestyle.version}</version>
-                                        </artifactItem>
-                                    </artifactItems>
-                                    <includes>ss-codestyle/checkstyle.xml</includes>
-                                    <outputDirectory>${project.build.directory}</outputDirectory>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>maven-sonar-settings</id>
-            <activation>
-                <property>
-                    <name>!m2e.version</name>
-                </property>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.codehaus.mojo</groupId>
-                        <artifactId>properties-maven-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>shared-sonar-settings</id>
-                                <phase>initialize</phase>
-                                <goals>
-                                    <goal>read-project-properties</goal>
-                                </goals>
-                                <configuration>
-                                    <files>
-                                        <file>${maven.multiModuleProjectDirectory}/assets/quality/sonar/project.properties</file>
-                                    </files>
-                                    <quiet>true</quiet>
-                                </configuration>
-                            </execution>
-                            <execution>
-                                <id>local-sonar-settings</id>
-                                <phase>initialize</phase>
-                                <goals>
-                                    <goal>read-project-properties</goal>
-                                </goals>
-                                <configuration>
-                                    <files>
-                                        <file>${maven.multiModuleProjectDirectory}/assets/quality/sonar/sonar-local.properties</file>
-                                    </files>
-                                    <quiet>true</quiet>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>maven-spotless</id>
-            <activation>
-                <property>
-                    <name>!m2e.version</name>
-                </property>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>com.diffplug.spotless</groupId>
-                        <artifactId>spotless-maven-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>format-apply</id>
-                                <phase>process-sources</phase>
-                                <goals>
-                                    <goal>apply</goal>
-                                </goals>
-                            </execution>
-                            <execution>
-                                <id>format-check</id>
-                                <phase>verify</phase>
-                                <goals>
-                                    <goal>check</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>maven-spotbugs</id>
-            <activation>
-                <property>
-                    <name>!m2e.version</name>
-                </property>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>com.github.spotbugs</groupId>
-                        <artifactId>spotbugs-maven-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>spotbugs-verify</id>
-                                <phase>verify</phase>
-                                <goals>
-                                    <goal>check</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>eclipse-spotbugs</id>
-            <activation>
-                <property>
-                    <name>m2e.version</name>
-                </property>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>com.github.spotbugs</groupId>
-                        <artifactId>spotbugs-maven-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <?m2e configurator com.basistech.m2e.code.quality.spotbugsConfigurator?>
-                                <id>spotbugs-verify</id>
-                                <phase>verify</phase>
-                                <goals>
-                                    <goal>spotbugs</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
         <profile>
             <id>central-release</id>
             <build>
@@ -872,7 +438,8 @@
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
-                            <autoPublish>false</autoPublish>
+                            <deploymentName>${session.topLevelProject.artifactId}&#32;${session.topLevelProject.version}</deploymentName>
+                            <autoPublish>true</autoPublish>
                             <waitUntil>validated</waitUntil>
                         </configuration>
                     </plugin>
