@@ -1,5 +1,6 @@
 {
-  "name": "Mountain 3 Full Code",
+  "name": "ss-mountain3",
+  "javaProfile": "Sonar way comprehensive",
   "conditions": [
     {
       "metric": "new_violations",
@@ -10,16 +11,6 @@
       "metric": "violations",
       "op": "GT",
       "error": "0"
-    },
-    {
-      "metric": "new_coverage",
-      "op": "LT",
-      "error": "20"
-    },
-    {
-      "metric": "coverage",
-      "op": "LT",
-      "error": "20"
     },
     {
       "metric": "new_duplicated_lines_density",

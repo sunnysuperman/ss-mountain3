@@ -61,6 +61,13 @@ class UrlTest {
     }
 
     @Test
+    void testGetParamsByQueryPreservesEqualsInValues() {
+        // Split each pair at the first equals sign and ignore pairs with an empty key.
+        assertEquals(Map.of("key", "left=right=", "empty", "", "flag", ""),
+                Url.getParamsByQuery("?key=left=right=&empty=&flag&="));
+    }
+
+    @Test
     void testGetHost() {
         assertNull(Url.getHost(null));
         assertNull(Url.getHost(""));

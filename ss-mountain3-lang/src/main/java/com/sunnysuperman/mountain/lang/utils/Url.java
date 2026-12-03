@@ -70,7 +70,7 @@ public final class Url {
         }
         Map<String, String> kv = HashMap.newHashMap(pairs.length);
         for (String pair : pairs) {
-            String[] tokens = pair.split("=");
+            String[] tokens = pair.split("=", 2);
             String key = tokens[0];
             if (key.isEmpty()) {
                 continue;

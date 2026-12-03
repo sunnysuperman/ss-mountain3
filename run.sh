@@ -13,12 +13,13 @@ init_hooks() {
         printf '用法：%s init\n' "$0" >&2
         return 2
     fi
-    if [[ ! -x .githooks/pre-commit ]]; then
-        printf '找不到可执行的 Git 钩子：%s/.githooks/pre-commit\n' "$PROJECT_ROOT" >&2
+    local hooks_dir=assets/githooks
+    if [[ ! -x "$hooks_dir/pre-commit" ]]; then
+        printf '找不到可执行的 Git 钩子：%s/%s/pre-commit\n' "$PROJECT_ROOT" "$hooks_dir" >&2
         return 1
     fi
-    git config --local core.hooksPath .githooks
-    printf '已启用 Git 提交检查（.githooks）。\n'
+    git config --local core.hooksPath "$hooks_dir"
+    printf '已启用 Git 提交检查（%s）。\n' "$hooks_dir"
 }
 
 configure_java() {

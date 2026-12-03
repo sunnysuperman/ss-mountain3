@@ -11,9 +11,9 @@
     <groupId>com.sunnysuperman</groupId>
     <artifactId>ss-mountain3</artifactId>
     <packaging>pom</packaging>
-    <version>3.0.6</version>
+    <version>3.0.8</version>
     <name>${project.artifactId}</name>
-    <description>A modular Java backend framework based on Spring Boot.</description>
+    <description>A modular Java backend framework based on Spring Boot</description>
     <url>https://github.com/sunnysuperman/ss-mountain3</url>
 
     <licenses>
@@ -41,7 +41,7 @@
 
     <properties>
         <!-- 项目与 Java 工具链（项目版本变更时同步 ss-mountain3.version） -->
-        <ss-mountain3.version>3.0.6</ss-mountain3.version>
+        <ss-mountain3.version>3.0.8</ss-mountain3.version>
         <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- 编译需要 Lombok 等注解处理器，包括停用共享质量配置时。 -->
@@ -97,8 +97,9 @@
         <maven-install-plugin.version>3.2.0</maven-install-plugin.version>
         <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
 
-        <ss-quality-maven-plugin.version>1.0.0</ss-quality-maven-plugin.version>
-        <ss-validation-api.version>2.0.6</ss-validation-api.version>
+        <ss-quality-maven-plugin.version>1.0.2</ss-quality-maven-plugin.version>
+        <ss.quality.sonar.preferences>assets/quality/sonar</ss.quality.sonar.preferences>
+        <ss-validation-api.version>2.0.8</ss-validation-api.version>
     </properties>
 
     <dependencyManagement>

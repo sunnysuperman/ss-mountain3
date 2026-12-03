@@ -2,13 +2,13 @@
 
 Mountain 是基于 Spring Boot 的模块化 Java 后端开发框架，提供基础工具、参数校验、Web、数据库访问、缓存、消息、任务和事件等能力，业务项目可按需引入子模块。
 
-V3 当前版本为 `3.0.6`，使用 Java 25、Spring Boot 4.1.2。V1、V2 使用原项目 `ss-mountain`，V2 最新版本系列为 **v2.7.x**；本文以旧项目当前源码 **2.7.3** 为迁移对照。
+V3 当前版本为 `3.0.8`，使用 Java 25、Spring Boot 4.1.2。V1、V2 使用原项目 `ss-mountain`，V2 最新版本系列为 **v2.7.x**；本文以旧项目当前源码 **2.7.3** 为迁移对照。
 
 ## 一、框架介绍和功能清单
 
 ### 模块一览
 
-以下模块的 Maven 坐标均为 `com.sunnysuperman:ss-mountain3-<模块名>:3.0.6`。Java 包名以 `com.sunnysuperman.mountain` 开头，配置以 `ss-mountain.*` 开头。
+以下模块的 Maven 坐标均为 `com.sunnysuperman:ss-mountain3-<模块名>:3.0.8`。Java 包名以 `com.sunnysuperman.mountain` 开头，配置以 `ss-mountain.*` 开头。
 
 | 模块 | 功能与主要入口 |
 | --- | --- |
@@ -59,3 +59,11 @@ V3 当前版本为 `3.0.6`，使用 Java 25、Spring Boot 4.1.2。V1、V2 使用
 ./run.sh install         # 全量验证并安装到本地 Maven 仓库，跳过用例执行
 ./run.sh verify-install  # 全量验证并安装到本地 Maven 仓库，执行用例
 ```
+
+先将 `assets/quality/sonar/sonar.properties.example` 复制为同目录的 `sonar.properties`。连接信息可写入该文件，也可使用 `SONAR_HOST_URL` 和 `SONAR_TOKEN`。`quality-gate.json` 定义门禁条件和要绑定的 Java 规则集。在仓库根目录运行以下命令可只读核对服务端配置。
+
+```sh
+mvn -N ss-quality:sonar-configure -Dss.quality.sonar.sync=check
+```
+
+`./run.sh verify` 在 Sonar 扫描前自动同步差异。`managedByProjectKey` 指定由本项目管理共享门禁条件。同步使用有配置权限的 SonarQube 令牌，优先读取 `SONAR_ADMIN_TOKEN`。

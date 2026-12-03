@@ -33,5 +33,6 @@ hs_err_pid*
 AGENTS.md
 ai/
 
-# local config & credentials
+# credentials
 /assets/quality/sonar/sonar-local.properties
+/assets/quality/sonar/project-local.properties
