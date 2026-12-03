@@ -13,6 +13,9 @@ __*
 # maven
 .mvn
 
+# IDE
+.editorconfig
+
 # eclipse
 .classpath
 .project

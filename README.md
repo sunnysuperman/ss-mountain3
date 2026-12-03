@@ -60,10 +60,4 @@ V3 当前版本为 `3.0.8`，使用 Java 25、Spring Boot 4.1.2。V1、V2 使用
 ./run.sh verify-install  # 全量验证并安装到本地 Maven 仓库，执行用例
 ```
 
-先将 `assets/quality/sonar/sonar.properties.example` 复制为同目录的 `sonar.properties`。连接信息可写入该文件，也可使用 `SONAR_HOST_URL` 和 `SONAR_TOKEN`。`quality-gate.json` 定义门禁条件和要绑定的 Java 规则集。在仓库根目录运行以下命令可只读核对服务端配置。
-
-```sh
-mvn -N ss-quality:sonar-configure -Dss.quality.sonar.sync=check
-```
-
-`./run.sh verify` 在 Sonar 扫描前自动同步差异。`managedByProjectKey` 指定由本项目管理共享门禁条件。同步使用有配置权限的 SonarQube 令牌，优先读取 `SONAR_ADMIN_TOKEN`。
+先将 `assets/quality/sonar/sonar-local.properties.example` 复制为同目录的 `sonar-local.properties`，连接信息可写入该文件 或添加maven参数 -Dss.quality<.sonar>.enabled=false，禁用质量验证进行编译，如 ./run.sh install -Dss.quality.enabled=false
